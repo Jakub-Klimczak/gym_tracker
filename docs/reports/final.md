@@ -2,7 +2,7 @@
 
 ## Planned and delivered
 
-The project card proposed a gym dashboard, workout log, goals, nutrition, watch import and AI food photo estimates. The scoped release provides the six main screens, an HTTP workout log with server-side login and offline reading, a local weekly goal, and a local meal log with gallery photos. Watch import and AI estimates were cut so the core flow can be demonstrated and tested.
+The project card proposed a gym dashboard, workout log, goals, nutrition, watch import and AI food photo estimates. The scoped release provides the six main screens, an HTTP workout log with server-side login and offline reading, local weekly and personal goals, and a local meal log with gallery photos. Three workout suggestions and sample API entries carry over from the earlier prototype. Watch import and AI estimates were cut so the core flow can be demonstrated and tested.
 
 ## Hardest problem
 

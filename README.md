@@ -2,7 +2,7 @@
 
 [![Flutter checks](https://github.com/Jakub-Klimczak/gym_tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/Jakub-Klimczak/gym_tracker/actions/workflows/ci.yml)
 
-A small gym log for a two-person MMA section. Sign in, record a workout, check the weekly target, and keep a local meal log with optional gallery photos. Workouts come from the included HTTP server. The last successful workout list remains readable if the connection drops.
+A small gym log for a two-person MMA section. Sign in, record a workout, set weekly and personal goals, and keep a local meal log with optional gallery photos. Workouts come from the included HTTP server. The last successful workout list remains readable if the connection drops.
 
 ## Screenshots
 
@@ -33,16 +33,18 @@ flutter pub get
 flutter run -d chrome --dart-define=API_URL=http://localhost:8080
 ```
 
+If a locally cloned Flutter SDK waits silently while checking for updates, use `flutter --no-version-check run --no-pub -d chrome --dart-define=API_URL=http://localhost:8080` after setting `PUB_CACHE` to the cache used when dependencies were installed.
+
 The local demo account is `demo` / `demo`. Set `GYM_USER` and `GYM_PASSWORD` in the API terminal before starting it to change them. The API listens only on this computer and saves workouts in ignored `server/data.json`. Do not deploy the demo server as a public service.
 
 For an Android emulator, replace the URL with `http://10.0.2.2:8080`. Android Studio and an emulator are needed only for that target. On a Mac, use the same commands with a shell such as Terminal.
 
-## What is where
+## Architecture
 
 ```text
-lib/domain/models/       Workout and Meal data
+lib/domain/              Models and repository/service interfaces
 lib/data/services/       HTTP, local storage and gallery wrappers
-lib/data/repositories/   Authentication, workouts and local data
+lib/data/repositories/   Authentication, workouts and local data implementations
 lib/ui/                  View models and six main screens
 lib/router.dart           All routes, including /workouts/:id
 lib/l10n/                English and Polish ARB translations
@@ -52,7 +54,22 @@ test/                    Unit, widget and accessibility tests
 
 `main.dart` creates the concrete services and repositories. Screens read `ChangeNotifier` view models through Provider. The flow is screen → view model → repository → service. `go_router` owns all URLs and the four tabs keep their own stacks. The login redirect guards every main route. The token stays in memory; signing out clears the cached workouts.
 
-Workouts are fetched and saved through the API. After a successful fetch, `shared_preferences` caches the list. While signed in, a failed refresh shows that list with an offline banner. New workouts require the API. The weekly target and meal entries live in `shared_preferences` and work offline. Gallery access is requested only when **Choose photo** is tapped. If the picker is cancelled or fails, a meal can still be entered without a photo. Calorie values are entered manually; there is no AI estimate or watch sync in this release.
+The domain interfaces are `AuthRepository` (sign in/out), `WorkoutRepository` (remote workouts and cache), `LocalRepository` (goals and meals), and `PhotoService` (gallery selection). Provider keeps one shared view model per feature, so a saved workout updates the list and dashboard together.
+
+## Routes
+
+| URL | Screen |
+| --- | --- |
+| `/login` | Sign in |
+| `/dashboard` | Summary |
+| `/workouts` | Workout list |
+| `/workouts/new` | New workout |
+| `/workouts/:id` | Workout details |
+| `/goals` | Weekly and personal goals |
+| `/meals` | Meal list |
+| `/meals/new` | New meal |
+
+Workouts are fetched and saved through the API. After a successful fetch, `shared_preferences` caches the list. While signed in, a failed refresh shows that list with an offline banner. New workouts require the API. The weekly target, personal goals and meal entries live in `shared_preferences` and work offline. The workout form has three suggestions from the earlier prototype; a fresh API data file starts with three sample workouts. Existing server data is never overwritten. Gallery access is requested only when **Choose photo** is tapped. If the picker is cancelled or fails, a meal can still be entered without a photo. Calorie values are entered manually; there is no AI estimate or watch sync in this release.
 
 ## Check and build
 
@@ -65,7 +82,7 @@ flutter build web --release
 
 CI runs the first three checks on every push and pull request. The browser build is in `build/web/`. For a GitHub Pages deployment, build with `--base-href /gym_tracker/` and provide an API reachable from the deployed site. The included API is for local demonstration.
 
-The current suite has 14 unit tests and 11 widget tests, including three accessibility guideline checks, an offline banner check, a failed photo picker, and 200% text scaling.
+The current suite has 15 unit tests and 13 widget tests, including three accessibility guideline checks, an offline banner check, a failed photo picker, and 200% text scaling.
 
 ## Release evidence
 

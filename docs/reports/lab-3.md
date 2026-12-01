@@ -16,7 +16,7 @@ Both still require the team's review before merging.
 
 ## Verification
 
-On 2026-12-01, `flutter analyze` reported no issues and `flutter test` passed 25 tests (14 unit and 11 widget). The offline cache is tested at both repository and widget level. [GitHub CI passed](https://github.com/Jakub-Klimczak/gym_tracker/actions/runs/46611891359).
+On 2026-12-01, `flutter analyze` reported no issues and `flutter test` passed 28 tests (15 unit and 13 widget). The offline cache is tested at both repository and widget level. [GitHub CI passed](https://github.com/Jakub-Klimczak/gym_tracker/actions/runs/46611891359).
 
 ## Screenshots
 

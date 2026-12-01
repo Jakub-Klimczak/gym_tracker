@@ -32,4 +32,4 @@ nutrition, with quick access to photo-based calorie estimates and goal tracking.
 
 ## Scoped release
 
-The final demo keeps the six screens above. Workouts use the included HTTP API, while the weekly target and meals are stored locally. A meal photo can be selected from the device gallery; calories are entered manually. Watch import and AI calorie estimation were cut to keep the tested flow small and reliable. This scope change is recorded in the final report.
+The final demo keeps the six screens above. Workouts use the included HTTP API, while the weekly target, personal goals and meals are stored locally. A meal photo can be selected from the device gallery; calories are entered manually. Watch import and AI calorie estimation were cut to keep the tested flow small and reliable. This scope change is recorded in the final report.
