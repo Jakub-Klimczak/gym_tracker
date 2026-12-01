@@ -7,9 +7,16 @@
 - A successful response is cached; a failed refresh shows saved workouts with an offline banner.
 - Weekly target and meals use local storage.
 
+## Pull requests
+
+- [PR #4 — navigation draft, Kamil Howon](https://github.com/Jakub-Klimczak/gym_tracker/pull/4)
+- [PR #5 — scoped app completion, Jakub Klimczak](https://github.com/Jakub-Klimczak/gym_tracker/pull/5)
+
+Both still require the team's review before merging.
+
 ## Verification
 
-On 2026-12-01, `flutter analyze` reported no issues and `flutter test` passed 25 tests (14 unit and 11 widget). The offline cache is tested at both repository and widget level.
+On 2026-12-01, `flutter analyze` reported no issues and `flutter test` passed 25 tests (14 unit and 11 widget). The offline cache is tested at both repository and widget level. [GitHub CI passed](https://github.com/Jakub-Klimczak/gym_tracker/actions/runs/46611891359).
 
 ## Screenshots
 
@@ -32,5 +39,4 @@ Jakub Klimczak and Kamil Howon built the application together.
 
 ## Evidence to add after team review
 
-- Reviewed PR links for both members.
-- Link to the test run on the merged commit.
+- Reviews and the test run on the merged commit.

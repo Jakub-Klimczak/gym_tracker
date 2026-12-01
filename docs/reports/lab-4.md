@@ -9,7 +9,7 @@
 
 ## Verification
 
-On 2026-12-01, formatting and analysis passed, all 25 tests passed, and `flutter build web --release` completed. The archive is prepared locally; GitHub Release must follow the reviewed merge.
+On 2026-12-01, formatting and analysis passed, all 25 tests passed, and `flutter build web --release` completed. [GitHub CI passed](https://github.com/Jakub-Klimczak/gym_tracker/actions/runs/46611891359). The archive is prepared locally; GitHub Release must follow the reviewed merge.
 
 ## Screenshots
 
@@ -30,9 +30,10 @@ These are widget test previews. The error screenshot uses a fake photo service t
 
 Jakub Klimczak and Kamil Howon built the application together.
 
+[PR #4 (Kamil)](https://github.com/Jakub-Klimczak/gym_tracker/pull/4) supplied the navigation draft. [PR #5 (Jakub)](https://github.com/Jakub-Klimczak/gym_tracker/pull/5) contains the scoped completion. Both await review and merge.
+
 ## Evidence to add after release
 
 - A real-device gallery selection screenshot from the live demo.
-- Link to the green CI run.
 - Link to the web artifact and GitHub Release `v1.0.0`.
-- Review links for both members.
+- Review links for both members after approval.

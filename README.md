@@ -1,5 +1,7 @@
 # Gym Tracker
 
+[![Flutter checks](https://github.com/Jakub-Klimczak/gym_tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/Jakub-Klimczak/gym_tracker/actions/workflows/ci.yml)
+
 A small gym log for a two-person MMA section. Sign in, record a workout, check the weekly target, and keep a local meal log with optional gallery photos. Workouts come from the included HTTP server. The last successful workout list remains readable if the connection drops.
 
 ## Screenshots
@@ -67,6 +69,6 @@ The current suite has 14 unit tests and 11 widget tests, including three accessi
 
 ## Release evidence
 
-Add the CI badge and `v1.0.0` release link after the merge and release. Reports are in `docs/reports/`.
+Add the `v1.0.0` release link after the reviewed merge and release. Reports are in `docs/reports/`.
 
 The section members are Jakub Klimczak and Kamil Howon. They built the application together.
