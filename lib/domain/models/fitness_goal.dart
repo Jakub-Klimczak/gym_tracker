@@ -1,47 +1,44 @@
-enum GoalTrackingMode { manual, workouts, wearable }
-
 class FitnessGoal {
   const FitnessGoal({
     required this.id,
     required this.title,
-    required this.description,
-    required this.currentValue,
-    required this.targetValue,
+    required this.current,
+    required this.target,
     required this.unit,
-    this.deadline,
-    this.trackingMode = GoalTrackingMode.manual,
   });
 
   final String id;
   final String title;
-  final String description;
-  final double currentValue;
-  final double targetValue;
+  final double current;
+  final double target;
   final String unit;
-  final DateTime? deadline;
-  final GoalTrackingMode trackingMode;
 
-  FitnessGoal copyWith({
-    String? id,
-    String? title,
-    String? description,
-    double? currentValue,
-    double? targetValue,
-    String? unit,
-    DateTime? deadline,
-    GoalTrackingMode? trackingMode,
-  }) => FitnessGoal(
-    id: id ?? this.id,
-    title: title ?? this.title,
-    description: description ?? this.description,
-    currentValue: currentValue ?? this.currentValue,
-    targetValue: targetValue ?? this.targetValue,
-    unit: unit ?? this.unit,
-    deadline: deadline ?? this.deadline,
-    trackingMode: trackingMode ?? this.trackingMode,
-  );
+  double get progress =>
+      target <= 0 ? 0 : (current / target).clamp(0, 1).toDouble();
 
-  double get progress => targetValue <= 0
-      ? 0
-      : (currentValue / targetValue).clamp(0.0, 1.0).toDouble();
+  FitnessGoal copyWith(
+          {String? title, double? current, double? target, String? unit}) =>
+      FitnessGoal(
+        id: id,
+        title: title ?? this.title,
+        current: current ?? this.current,
+        target: target ?? this.target,
+        unit: unit ?? this.unit,
+      );
+
+  factory FitnessGoal.fromJson(Map<String, dynamic> json) => FitnessGoal(
+        id: json['id'] as String,
+        title: json['title'] as String,
+        current: (json['current'] as num).toDouble(),
+        target: (json['target'] as num).toDouble(),
+        unit: json['unit'] as String,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'current': current,
+        'target': target,
+        'unit': unit,
+      };
 }

@@ -1,67 +1,88 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'data/repositories/auth_repository.dart';
+import 'data/repositories/local_repository.dart';
+import 'data/repositories/workout_repository.dart';
+import 'data/services/gym_service.dart';
+import 'data/services/local_store.dart';
+import 'data/services/photo_service.dart';
+import 'domain/services/photo_service.dart';
+import 'l10n/generated/app_localizations.dart';
 import 'router.dart';
-import 'data/repositories/fake_fitness_goal_repository.dart';
-import 'data/repositories/fake_meal_entry_repository.dart';
-import 'data/repositories/fake_workout_repository.dart';
+import 'ui/auth/auth_view_model.dart';
 import 'ui/goals/goals_view_model.dart';
-import 'domain/repositories/fitness_goal_repository.dart';
-import 'domain/repositories/meal_entry_repository.dart';
-import 'domain/repositories/workout_repository.dart';
-import 'ui/nutrition/nutrition_view_model.dart';
+import 'ui/nutrition/meals_view_model.dart';
 import 'ui/workouts/workouts_view_model.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  const apiUrl = String.fromEnvironment(
+    'API_URL',
+    defaultValue: 'http://localhost:8080',
+  );
+  final service = HttpGymService(apiUrl, http.Client());
+  final store = PreferencesStore(prefs);
+  final repository = CachedWorkoutRepository(service, store);
+  final local = StoredLocalRepository(store);
+  final auth = AuthViewModel(RemoteAuthRepository(service, repository));
   runApp(
     MultiProvider(
       providers: [
-        Provider<WorkoutRepository>(create: (_) => FakeWorkoutRepository()),
-        Provider<FitnessGoalRepository>(
-          create: (_) => FakeFitnessGoalRepository(),
-        ),
-        Provider<MealEntryRepository>(create: (_) => FakeMealEntryRepository()),
-        ChangeNotifierProvider(
-          create: (context) =>
-              WorkoutsViewModel(context.read<WorkoutRepository>())..load(),
-        ),
-        ChangeNotifierProvider(
-          create: (context) => GoalsViewModel(
-            context.read<FitnessGoalRepository>(),
-            context.read<WorkoutRepository>(),
-          )..load(),
-        ),
-        ChangeNotifierProvider(
-          create: (context) =>
-              NutritionViewModel(context.read<MealEntryRepository>())..load(),
-        ),
+        Provider<PhotoService>(create: (_) => GalleryPhotoService()),
+        ChangeNotifierProvider.value(value: auth),
+        ChangeNotifierProvider(create: (_) => WorkoutsViewModel(repository)),
+        ChangeNotifierProvider(create: (_) => GoalsViewModel(local)),
+        ChangeNotifierProvider(create: (_) => MealsViewModel(local)),
       ],
-      child: const GymTrackerApp(),
+      child: GymTrackerApp(auth: auth),
     ),
   );
 }
 
-class GymTrackerApp extends StatelessWidget {
-  const GymTrackerApp({super.key});
-
-  static const _seed = Color.fromARGB(255, 111, 255, 121);
+class GymTrackerApp extends StatefulWidget {
+  const GymTrackerApp({super.key, required this.auth, this.locale});
+  final AuthViewModel auth;
+  final Locale? locale;
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'Gym Tracker',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: _seed),
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: _seed,
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
-      routerConfig: createRouter(),
-    );
+  State<GymTrackerApp> createState() => _GymTrackerAppState();
+}
+
+class _GymTrackerAppState extends State<GymTrackerApp> {
+  late final router = createRouter(widget.auth);
+
+  @override
+  void dispose() {
+    router.dispose();
+    super.dispose();
   }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp.router(
+        title: 'Gym Tracker',
+        debugShowCheckedModeBanner: false,
+        locale: widget.locale,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF176B4D)),
+        ),
+        darkTheme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF176B4D),
+            brightness: Brightness.dark,
+          ),
+        ),
+        routerConfig: router,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+      );
 }

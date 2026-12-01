@@ -1,13 +1,9 @@
-import 'package:flutter/foundation.dart';
-
 import '../models/workout.dart';
 
+typedef WorkoutLoad = ({List<Workout> items, bool offline});
+
 abstract interface class WorkoutRepository {
-  void addListener(VoidCallback listener);
-
-  void removeListener(VoidCallback listener);
-
-  Future<List<Workout>> fetchWorkouts();
-
-  Future<void> addWorkout(Workout workout);
+  Future<WorkoutLoad> fetch(String token);
+  Future<void> add(String token, Workout workout);
+  Future<void> clearCache();
 }
