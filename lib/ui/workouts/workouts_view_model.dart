@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../../data/repositories/workout_repository.dart';
+import '../../domain/repositories/workout_repository.dart';
 import '../../domain/models/workout.dart';
 
 class WorkoutsViewModel extends ChangeNotifier {

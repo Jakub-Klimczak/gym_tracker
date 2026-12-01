@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../domain/weekly_count.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/auth_view_model.dart';
+import '../core/widgets/section_heading.dart';
 import '../goals/goals_view_model.dart';
 import '../nutrition/meals_view_model.dart';
 import '../workouts/workouts_view_model.dart';
@@ -35,7 +36,7 @@ class HomeScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(l.welcome, style: Theme.of(context).textTheme.headlineSmall),
+          SectionHeading(l.welcome),
           if (workouts.offline)
             Padding(
               padding: const EdgeInsets.only(top: 8),

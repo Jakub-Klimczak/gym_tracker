@@ -10,6 +10,7 @@ import 'data/repositories/workout_repository.dart';
 import 'data/services/gym_service.dart';
 import 'data/services/local_store.dart';
 import 'data/services/photo_service.dart';
+import 'domain/services/photo_service.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'router.dart';
 import 'ui/auth/auth_view_model.dart';
@@ -68,6 +69,12 @@ class _GymTrackerAppState extends State<GymTrackerApp> {
         locale: widget.locale,
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF176B4D)),
+        ),
+        darkTheme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF176B4D),
+            brightness: Brightness.dark,
+          ),
         ),
         routerConfig: router,
         localizationsDelegates: const [

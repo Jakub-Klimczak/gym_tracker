@@ -1,10 +1,6 @@
 import '../services/gym_service.dart';
-import 'workout_repository.dart';
-
-abstract interface class AuthRepository {
-  Future<String> signIn(String user, String password);
-  Future<void> signOut();
-}
+import '../../domain/repositories/auth_repository.dart';
+import '../../domain/repositories/workout_repository.dart';
 
 class RemoteAuthRepository implements AuthRepository {
   RemoteAuthRepository(this.service, this.workouts);

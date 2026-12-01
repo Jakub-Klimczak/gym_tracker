@@ -77,14 +77,29 @@ Future<void> handle(HttpRequest request) async {
 
 Future<List<dynamic>> readWorkouts() async {
   if (!await dataFile.exists()) {
+    final today = DateTime.now();
     await dataFile.writeAsString(
       jsonEncode([
         {
           'id': 'demo-1',
-          'name': 'Full body',
-          'activity': 'Squats, bench press',
-          'minutes': 45,
-          'date': DateTime.now().toIso8601String(),
+          'name': 'Upper body',
+          'activity': 'Bench press, overhead press, triceps',
+          'minutes': 55,
+          'date': today.toIso8601String(),
+        },
+        {
+          'id': 'demo-2',
+          'name': 'Leg day',
+          'activity': 'Squats, Romanian deadlift, calves',
+          'minutes': 65,
+          'date': today.subtract(const Duration(days: 2)).toIso8601String(),
+        },
+        {
+          'id': 'demo-3',
+          'name': 'Recovery run',
+          'activity': 'Easy run or walk',
+          'minutes': 30,
+          'date': today.subtract(const Duration(days: 4)).toIso8601String(),
         },
       ]),
     );

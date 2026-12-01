@@ -7,6 +7,7 @@ import 'package:gym_tracker/data/repositories/workout_repository.dart';
 import 'package:gym_tracker/data/services/gym_service.dart';
 import 'package:gym_tracker/data/services/local_store.dart';
 import 'package:gym_tracker/domain/models/meal.dart';
+import 'package:gym_tracker/domain/models/fitness_goal.dart';
 import 'package:gym_tracker/domain/models/workout.dart';
 import 'package:gym_tracker/ui/auth/auth_view_model.dart';
 import 'package:gym_tracker/ui/goals/goals_view_model.dart';
@@ -180,6 +181,24 @@ void main() {
     await goals.setTarget(5);
     expect(GoalsViewModel(local).weeklyTarget, 5);
     expect(() => goals.setTarget(0), throwsArgumentError);
+  });
+  test('personal goal persists, updates and deletes', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final local = StoredLocalRepository(PreferencesStore(prefs));
+    final goals = GoalsViewModel(local);
+    const goal = FitnessGoal(
+      id: 'g1',
+      title: 'Bench press',
+      current: 40,
+      target: 80,
+      unit: 'kg',
+    );
+    await goals.saveGoal(goal);
+    expect(GoalsViewModel(local).goals.single.progress, 0.5);
+    await goals.saveGoal(goal.copyWith(current: 60));
+    expect(GoalsViewModel(local).goals.single.current, 60);
+    await goals.deleteGoal('g1');
+    expect(GoalsViewModel(local).goals, isEmpty);
   });
   test('meals persist locally', () async {
     final prefs = await SharedPreferences.getInstance();

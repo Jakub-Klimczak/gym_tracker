@@ -4,7 +4,7 @@ import 'package:gym_tracker/data/repositories/auth_repository.dart';
 import 'package:gym_tracker/data/repositories/local_repository.dart';
 import 'package:gym_tracker/data/repositories/workout_repository.dart';
 import 'package:gym_tracker/data/services/local_store.dart';
-import 'package:gym_tracker/data/services/photo_service.dart';
+import 'package:gym_tracker/domain/services/photo_service.dart';
 import 'package:gym_tracker/main.dart';
 import 'package:gym_tracker/ui/auth/auth_view_model.dart';
 import 'package:gym_tracker/ui/goals/goals_view_model.dart';
@@ -89,6 +89,37 @@ void main() {
     await tester.tap(find.text('Workouts'));
     await tester.pumpAndSettle();
     expect(find.text('No workouts yet. Add your first one.'), findsOneWidget);
+  });
+  testWidgets('workout suggestion fills the form', (tester) async {
+    await showApp(tester, signedIn: true);
+    await tester.tap(find.text('Workouts'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Add workout'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Upper body'));
+    expect(
+      tester
+          .widget<TextFormField>(
+              find.widgetWithText(TextFormField, 'Workout name'))
+          .controller!
+          .text,
+      'Upper body',
+    );
+  });
+  testWidgets('user can add a personal goal', (tester) async {
+    await showApp(tester, signedIn: true);
+    await tester.tap(find.text('Goals'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Add goal'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Goal name'), 'Run 5 km');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Target'), '5');
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Unit (kg, km, etc.)'), 'km');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Run 5 km'), findsOneWidget);
   });
   testWidgets('cached workouts show an offline banner', (tester) async {
     final service = FakeService();

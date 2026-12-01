@@ -13,6 +13,16 @@ class Workout {
   final int minutes;
   final DateTime date;
 
+  Workout copyWith(
+          {String? name, String? activity, int? minutes, DateTime? date}) =>
+      Workout(
+        id: id,
+        name: name ?? this.name,
+        activity: activity ?? this.activity,
+        minutes: minutes ?? this.minutes,
+        date: date ?? this.date,
+      );
+
   factory Workout.fromJson(Map<String, dynamic> json) {
     final id = json['id'];
     final name = json['name'];

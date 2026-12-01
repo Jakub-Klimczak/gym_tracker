@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../../data/repositories/local_repository.dart';
+import '../../domain/repositories/local_repository.dart';
 import '../../domain/models/meal.dart';
 
 class MealsViewModel extends ChangeNotifier {

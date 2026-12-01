@@ -1,16 +1,9 @@
 import 'dart:convert';
 
 import '../../domain/models/workout.dart';
+import '../../domain/repositories/workout_repository.dart';
 import '../services/gym_service.dart';
 import '../services/local_store.dart';
-
-typedef WorkoutLoad = ({List<Workout> items, bool offline});
-
-abstract interface class WorkoutRepository {
-  Future<WorkoutLoad> fetch(String token);
-  Future<void> add(String token, Workout workout);
-  Future<void> clearCache();
-}
 
 class CachedWorkoutRepository implements WorkoutRepository {
   CachedWorkoutRepository(this.service, this.store);

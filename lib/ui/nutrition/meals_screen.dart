@@ -5,10 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../data/services/photo_service.dart';
+import '../../domain/services/photo_service.dart';
 import '../../domain/models/meal.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'meals_view_model.dart';
+import '../core/widgets/empty_message.dart';
 
 class MealsScreen extends StatelessWidget {
   const MealsScreen({super.key});
@@ -24,23 +25,24 @@ class MealsScreen extends StatelessWidget {
         onPressed: () => context.push('/meals/new'),
         child: const Icon(Icons.add),
       ),
-      body: ListView(
-        children: [
-          if (meals.isEmpty) ListTile(title: Text(l.noMeals)),
-          for (final meal in meals)
-            ListTile(
-              leading: meal.photo == null
-                  ? const Icon(Icons.restaurant)
-                  : Image.memory(
-                      base64Decode(meal.photo!),
-                      width: 48,
-                      height: 48,
-                      fit: BoxFit.cover,
-                    ),
-              title: Text(meal.name),
-              subtitle: Text('${meal.calories} kcal'),
-            ),
-        ],
+      body: ListView.builder(
+        itemCount: meals.isEmpty ? 1 : meals.length,
+        itemBuilder: (context, index) {
+          if (meals.isEmpty) return EmptyMessage(l.noMeals);
+          final meal = meals[index];
+          return ListTile(
+            leading: meal.photo == null
+                ? const Icon(Icons.restaurant)
+                : Image.memory(
+                    base64Decode(meal.photo!),
+                    width: 48,
+                    height: 48,
+                    fit: BoxFit.cover,
+                  ),
+            title: Text(meal.name),
+            subtitle: Text('${meal.calories} kcal'),
+          );
+        },
       ),
     );
   }

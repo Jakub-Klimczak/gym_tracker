@@ -1,10 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:image_picker/image_picker.dart';
-
-abstract interface class PhotoService {
-  Future<Uint8List?> pickPhoto();
-}
+import '../../domain/services/photo_service.dart';
 
 class GalleryPhotoService implements PhotoService {
   @override

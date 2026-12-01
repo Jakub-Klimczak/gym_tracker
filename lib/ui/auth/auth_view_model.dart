@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../../data/repositories/auth_repository.dart';
+import '../../domain/repositories/auth_repository.dart';
 
 class AuthViewModel extends ChangeNotifier {
   AuthViewModel(this.repository);

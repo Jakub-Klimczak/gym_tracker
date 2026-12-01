@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../domain/models/workout.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/auth_view_model.dart';
+import '../core/widgets/empty_message.dart';
 import 'workouts_view_model.dart';
 
 class WorkoutsScreen extends StatelessWidget {
@@ -39,24 +40,27 @@ class WorkoutsScreen extends StatelessWidget {
                 )
               : RefreshIndicator(
                   onRefresh: () => vm.load(token),
-                  child: ListView(
-                    children: [
-                      if (vm.offline)
-                        ListTile(
+                  child: ListView.builder(
+                    itemCount: (vm.items.isEmpty ? 1 : vm.items.length) +
+                        (vm.offline ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (vm.offline && index == 0) {
+                        return ListTile(
                           leading: const Icon(Icons.cloud_off),
                           title: Text(l.offline),
+                        );
+                      }
+                      if (vm.items.isEmpty) return EmptyMessage(l.noWorkouts);
+                      final workout = vm.items[index - (vm.offline ? 1 : 0)];
+                      return ListTile(
+                        title: Text(workout.name),
+                        subtitle: Text(
+                          '${workout.activity} · ${l.minutesShort(workout.minutes)}',
                         ),
-                      if (vm.items.isEmpty) ListTile(title: Text(l.noWorkouts)),
-                      for (final workout in vm.items)
-                        ListTile(
-                          title: Text(workout.name),
-                          subtitle: Text(
-                            '${workout.activity} · ${l.minutesShort(workout.minutes)}',
-                          ),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => context.push('/workouts/${workout.id}'),
-                        ),
-                    ],
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push('/workouts/${workout.id}'),
+                      );
+                    },
                   ),
                 ),
     );
@@ -152,6 +156,37 @@ class _WorkoutFormScreenState extends State<WorkoutFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            Text(l.workoutSuggestions),
+            Wrap(
+              spacing: 8,
+              children: [
+                ActionChip(
+                  label: Text(l.upperBody),
+                  onPressed: () {
+                    name.text = l.upperBody;
+                    activity.text = l.upperBodyExercises;
+                    minutes.text = '55';
+                  },
+                ),
+                ActionChip(
+                  label: Text(l.legDay),
+                  onPressed: () {
+                    name.text = l.legDay;
+                    activity.text = l.legDayExercises;
+                    minutes.text = '65';
+                  },
+                ),
+                ActionChip(
+                  label: Text(l.recoveryRun),
+                  onPressed: () {
+                    name.text = l.recoveryRun;
+                    activity.text = l.recoveryRunActivity;
+                    minutes.text = '30';
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
             TextFormField(
               controller: name,
               decoration: InputDecoration(labelText: l.workoutName),
