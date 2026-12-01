@@ -1,41 +1,46 @@
 class Workout {
-  Workout({
+  const Workout({
     required this.id,
     required this.name,
+    required this.activity,
+    required this.minutes,
     required this.date,
-    required this.durationMinutes,
-    required List<String> exercises,
-    this.caloriesBurned,
-    this.source,
-    this.notes,
-  }) : exercises = List.unmodifiable(exercises);
+  });
 
   final String id;
   final String name;
+  final String activity;
+  final int minutes;
   final DateTime date;
-  final int durationMinutes;
-  final List<String> exercises;
-  final int? caloriesBurned;
-  final String? source;
-  final String? notes;
 
-  Workout copyWith({
-    String? id,
-    String? name,
-    DateTime? date,
-    int? durationMinutes,
-    List<String>? exercises,
-    int? caloriesBurned,
-    String? source,
-    String? notes,
-  }) => Workout(
-    id: id ?? this.id,
-    name: name ?? this.name,
-    date: date ?? this.date,
-    durationMinutes: durationMinutes ?? this.durationMinutes,
-    exercises: exercises ?? this.exercises,
-    caloriesBurned: caloriesBurned ?? this.caloriesBurned,
-    source: source ?? this.source,
-    notes: notes ?? this.notes,
-  );
+  factory Workout.fromJson(Map<String, dynamic> json) {
+    final id = json['id'];
+    final name = json['name'];
+    final activity = json['activity'];
+    final minutes = json['minutes'];
+    final date = json['date'];
+    if (id is! String ||
+        name is! String ||
+        activity is! String ||
+        minutes is! int ||
+        minutes < 1 ||
+        date is! String) {
+      throw const FormatException('Invalid workout');
+    }
+    return Workout(
+      id: id,
+      name: name,
+      activity: activity,
+      minutes: minutes,
+      date: DateTime.parse(date),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'activity': activity,
+        'minutes': minutes,
+        'date': date.toIso8601String(),
+      };
 }

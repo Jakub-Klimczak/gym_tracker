@@ -1,62 +1,56 @@
 import 'package:flutter/foundation.dart';
 
+import '../../data/repositories/workout_repository.dart';
 import '../../domain/models/workout.dart';
-import '../../domain/repositories/workout_repository.dart';
-import '../core/data_state.dart';
 
 class WorkoutsViewModel extends ChangeNotifier {
-  WorkoutsViewModel(this._repository);
+  WorkoutsViewModel(this.repository);
+  final WorkoutRepository repository;
 
-  final WorkoutRepository _repository;
-  DataState<List<Workout>> _state = const DataLoading();
-  bool _disposed = false;
+  List<Workout> items = [];
+  bool loading = false;
+  bool failed = false;
+  bool offline = false;
 
-  DataState<List<Workout>> get state => _state;
+  void reset() {
+    items = [];
+    offline = false;
+    failed = false;
+    notifyListeners();
+  }
 
-  Workout? workoutById(String id) {
-    final state = _state;
-    if (state is DataLoaded<List<Workout>>) {
-      for (final workout in state.value) {
-        if (workout.id == id) return workout;
-      }
+  Workout? byId(String id) {
+    for (final item in items) {
+      if (item.id == id) return item;
     }
     return null;
   }
 
-  Future<void> load() async {
-    _setState(const DataLoading());
+  Future<void> load(String token) async {
+    loading = true;
+    failed = false;
+    notifyListeners();
     try {
-      _setState(DataLoaded(await _repository.fetchWorkouts()));
+      final result = await repository.fetch(token);
+      items = result.items;
+      offline = result.offline;
     } catch (_) {
-      _setState(const DataError('Could not load workouts.'));
+      failed = true;
+    } finally {
+      loading = false;
+      notifyListeners();
     }
   }
 
-  Future<bool> addWorkout(Workout workout) async {
+  Future<bool> add(String token, Workout workout) async {
     try {
-      await _repository.addWorkout(workout);
-      final state = _state;
-      if (state is DataLoaded<List<Workout>>) {
-        _setState(DataLoaded(List.unmodifiable([workout, ...state.value])));
-      } else {
-        await load();
-      }
-      return state is DataLoaded<List<Workout>> ||
-          this.state is DataLoaded<List<Workout>>;
+      await repository.add(token, workout);
+      items = [workout, ...items];
+      offline = false;
+      notifyListeners();
+      return true;
     } catch (_) {
       return false;
     }
-  }
-
-  void _setState(DataState<List<Workout>> state) {
-    if (_disposed) return;
-    _state = state;
-    notifyListeners();
-  }
-
-  @override
-  void dispose() {
-    _disposed = true;
-    super.dispose();
   }
 }

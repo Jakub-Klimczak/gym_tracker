@@ -1,90 +1,72 @@
 import 'package:go_router/go_router.dart';
 
-import 'ui/core/shell/app_shell.dart';
+import 'ui/auth/auth_view_model.dart';
+import 'ui/auth/login_screen.dart';
+import 'ui/core/app_shell.dart';
 import 'ui/goals/goals_screen.dart';
-import 'ui/home/gym_dashboard_screen.dart';
-import 'ui/nutrition/nutrition_screen.dart';
-import 'ui/nutrition/meal_entry_form_screen.dart';
-import 'ui/workouts/workout_details_screen.dart';
-import 'ui/workouts/workout_form_screen.dart';
-import 'ui/workouts/workouts_screen.dart';
-import 'ui/goals/fitness_goal_form_screen.dart';
+import 'ui/home/home_screen.dart';
+import 'ui/nutrition/meals_screen.dart';
+import 'ui/workouts/workout_screens.dart';
 
-GoRouter createRouter() => GoRouter(
-  initialLocation: '/dashboard',
-  routes: [
-    StatefulShellRoute.indexedStack(
-      builder: (context, state, shell) => AppShell(navigationShell: shell),
-      branches: [
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/dashboard',
-              builder: (context, state) => const GymDashboardScreen(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/workouts',
-              builder: (context, state) => const WorkoutsScreen(),
+GoRouter createRouter(AuthViewModel auth) => GoRouter(
+      initialLocation: '/dashboard',
+      refreshListenable: auth,
+      redirect: (_, state) {
+        final login = state.matchedLocation == '/login';
+        if (!auth.signedIn) return login ? null : '/login';
+        return login ? '/dashboard' : null;
+      },
+      routes: [
+        GoRoute(path: '/login', builder: (_, state) => const LoginScreen()),
+        StatefulShellRoute.indexedStack(
+          builder: (_, state, shell) => AppShell(shell: shell),
+          branches: [
+            StatefulShellBranch(
               routes: [
                 GoRoute(
-                  path: 'new',
-                  builder: (context, state) => const WorkoutFormScreen(),
-                ),
+                    path: '/dashboard',
+                    builder: (_, state) => const HomeScreen()),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
                 GoRoute(
-                  path: ':id',
-                  builder: (context, state) => WorkoutDetailsScreen(
-                    workoutId: state.pathParameters['id']!,
-                  ),
+                  path: '/workouts',
+                  builder: (_, state) => const WorkoutsScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'new',
+                      builder: (_, state) => const WorkoutFormScreen(),
+                    ),
+                    GoRoute(
+                      path: ':id',
+                      builder: (_, state) =>
+                          WorkoutDetailsScreen(id: state.pathParameters['id']!),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/nutrition',
-              builder: (context, state) => const NutritionScreen(),
+            StatefulShellBranch(
               routes: [
                 GoRoute(
-                  path: 'new',
-                  builder: (context, state) => const MealEntryFormScreen(),
-                ),
-                GoRoute(
-                  path: ':mealId/edit',
-                  builder: (context, state) => MealEntryFormScreen(
-                    mealId: state.pathParameters['mealId']!,
-                  ),
-                ),
+                    path: '/goals', builder: (_, state) => const GoalsScreen()),
               ],
             ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/goals',
-              builder: (context, state) => const GoalsScreen(),
+            StatefulShellBranch(
               routes: [
                 GoRoute(
-                  path: 'new',
-                  builder: (context, state) => const FitnessGoalFormScreen(),
-                ),
-                GoRoute(
-                  path: ':goalId/edit',
-                  builder: (context, state) => FitnessGoalFormScreen(
-                    goalId: state.pathParameters['goalId']!,
-                  ),
+                  path: '/meals',
+                  builder: (_, state) => const MealsScreen(),
+                  routes: [
+                    GoRoute(
+                        path: 'new',
+                        builder: (_, state) => const MealFormScreen()),
+                  ],
                 ),
               ],
             ),
           ],
         ),
       ],
-    ),
-  ],
-);
+    );
