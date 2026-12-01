@@ -9,7 +9,7 @@
 
 ## Verification
 
-On 2026-12-01, formatting and analysis passed, all 28 tests passed, and `flutter build web --release` completed. [GitHub CI passed](https://github.com/Jakub-Klimczak/gym_tracker/actions/runs/46611891359). The archive is prepared locally; GitHub Release must follow the reviewed merge.
+On 2026-12-01, formatting and analysis passed, all 28 tests passed, and `flutter build web --release` completed. [Current GitHub CI runs](https://github.com/Jakub-Klimczak/gym_tracker/actions/workflows/ci.yml) show the branch status. The archive is prepared locally; GitHub Release must follow the reviewed merge.
 
 ## Screenshots
 
